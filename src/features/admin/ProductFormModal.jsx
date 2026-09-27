@@ -1,6 +1,6 @@
 // src/features/admin/ProductFormModal.jsx
 import { useState, useEffect } from "react";
-import { Upload, Loader2, X } from "lucide-react";
+import { Upload, Loader2, X, Images, Star } from "lucide-react";
 import Modal from "../../components/UI/Modal";
 import Input from "../../components/UI/Input";
 import Button from "../../components/UI/Button";
@@ -18,6 +18,7 @@ const initialForm = {
   hilo: "",
   tiempo_estimado: "",
   image_url: "",
+  image_urls: [],
 };
 
 export default function ProductFormModal({
@@ -28,13 +29,21 @@ export default function ProductFormModal({
   categories,
 }) {
   const [form, setForm] = useState(initialForm);
-  const [opcionInput, setOpcionInput] = useState("");
+  const [colorInput, setColorInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const { uploadImage, uploading } = useImageUpload();
 
   useEffect(() => {
     if (product) {
+      // 🔑 Compatibilidad con productos antiguos que solo tienen image_url
+      const urls =
+        product.image_urls && product.image_urls.length > 0
+          ? product.image_urls
+          : product.image_url
+            ? [product.image_url]
+            : [];
+
       setForm({
         nombre: product.nombre || "",
         descripcion: product.descripcion || "",
@@ -46,11 +55,13 @@ export default function ProductFormModal({
         hilo: product.hilo || "",
         tiempo_estimado: product.tiempo_estimado || "",
         image_url: product.image_url || "",
+        image_urls: urls,
       });
     } else {
       setForm(initialForm);
     }
     setFormError("");
+    setColorInput("");
   }, [product, isOpen]);
 
   const handleChange = (e) => {
@@ -61,23 +72,23 @@ export default function ProductFormModal({
     }));
   };
 
-  const handleAddOpcion = () => {
+  const handleAddOption = () => {
     if (
-      opcionInput.trim() &&
-      !form.opciones_personalizacion.includes(opcionInput.trim())
+      colorInput.trim() &&
+      !form.opciones_personalizacion.includes(colorInput.trim())
     ) {
       setForm((prev) => ({
         ...prev,
         opciones_personalizacion: [
           ...prev.opciones_personalizacion,
-          opcionInput.trim(),
+          colorInput.trim(),
         ],
       }));
-      setOpcionInput("");
+      setColorInput("");
     }
   };
 
-  const handleRemoveOpcion = (opcion) => {
+  const handleRemoveOption = (opcion) => {
     setForm((prev) => ({
       ...prev,
       opciones_personalizacion: prev.opciones_personalizacion.filter(
@@ -86,28 +97,67 @@ export default function ProductFormModal({
     }));
   };
 
+  // 🔑 Subida de MÚLTIPLES imágenes
   const handleImageUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
-    const promise = uploadImage(file);
-
-    toast.promise(promise, {
-      loading: "Subiendo imagen...",
-      success: "¡Imagen subida! 📸",
-      error: "Error al subir la imagen",
-    });
-
-    const { publicUrl, error } = await promise;
-    if (error) {
-      setFormError("Error al subir imagen: " + error);
-    } else {
-      setForm((prev) => ({ ...prev, image_url: publicUrl }));
+    for (const file of files) {
+      const { publicUrl, error } = await uploadImage(file);
+      if (error) {
+        toast.error(`Error al subir ${file.name}`);
+      } else {
+        setForm((prev) => {
+          const newUrls = [...(prev.image_urls || []), publicUrl];
+          return {
+            ...prev,
+            image_urls: newUrls,
+            // La primera imagen siempre es la portada
+            image_url: prev.image_url || publicUrl,
+          };
+        });
+      }
     }
+
+    toast.success(
+      `${files.length} ${files.length === 1 ? "imagen subida" : "imágenes subidas"} 📸`,
+    );
+    // Limpiar el input para permitir subir la misma imagen de nuevo
+    e.target.value = "";
+  };
+
+  // 🔑 Eliminar una imagen específica
+  const handleRemoveImage = (url) => {
+    setForm((prev) => {
+      const newUrls = (prev.image_urls || []).filter((u) => u !== url);
+      return {
+        ...prev,
+        image_urls: newUrls,
+        // Si eliminamos la portada, la nueva primera pasa a serlo
+        image_url: newUrls[0] || "",
+      };
+    });
+  };
+
+  // 🔑 Marcar una imagen como portada
+  const handleSetAsCover = (url) => {
+    setForm((prev) => {
+      const newUrls = [
+        url,
+        ...(prev.image_urls || []).filter((u) => u !== url),
+      ];
+      return {
+        ...prev,
+        image_urls: newUrls,
+        image_url: url,
+      };
+    });
+    toast.success("Portada actualizada ⭐");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (!form.nombre.trim()) {
       toast.error("El nombre es obligatorio");
       return setFormError("El nombre es obligatorio");
@@ -121,9 +171,19 @@ export default function ProductFormModal({
     setFormError("");
 
     const payload = {
-      ...form,
+      nombre: form.nombre.trim(),
+      descripcion: form.descripcion?.trim() || null,
       precio: form.precio ? parseFloat(form.precio) : null,
       categoria_id: form.categoria_id || null,
+      personalizable: form.personalizable || false,
+      opciones_personalizacion: Array.isArray(form.opciones_personalizacion)
+        ? form.opciones_personalizacion
+        : [],
+      medidas: form.medidas?.trim() || null,
+      hilo: form.hilo?.trim() || null,
+      tiempo_estimado: form.tiempo_estimado?.trim() || null,
+      image_url: form.image_urls?.[0] || null,
+      image_urls: Array.isArray(form.image_urls) ? form.image_urls : [],
     };
 
     const { error } = await onSave(payload);
@@ -150,51 +210,99 @@ export default function ProductFormModal({
           </div>
         )}
 
-        {/* Imagen */}
+        {/* ========== GALERÍA DE IMÁGENES ========== */}
         <div>
-          <label className="block text-sm font-semibold text-pauBrown mb-2">
-            Imagen del producto
-          </label>
-          <div className="flex items-center gap-4">
-            {form.image_url ? (
-              <div className="relative w-24 h-24 rounded-2xl overflow-hidden border-2 border-pink-200">
-                <img
-                  src={form.image_url}
-                  alt="Preview"
-                  className="w-full h-full object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setForm((prev) => ({ ...prev, image_url: "" }))
-                  }
-                  className="absolute top-1 right-1 bg-red-400 text-white rounded-full p-0.5"
-                >
-                  <X size={12} />
-                </button>
-              </div>
-            ) : (
-              <label className="w-24 h-24 rounded-2xl border-2 border-dashed border-pink-200 flex flex-col items-center justify-center cursor-pointer hover:bg-pink-50 transition-colors">
-                {uploading ? (
-                  <Loader2 className="animate-spin text-pink-400" />
-                ) : (
-                  <>
-                    <Upload className="text-pink-400" size={20} />
-                    <span className="text-xs text-pink-400 mt-1">Subir</span>
-                  </>
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageUpload}
-                  className="hidden"
-                  disabled={uploading}
-                />
-              </label>
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-sm font-semibold text-pauBrown">
+              Imágenes del producto
+              <span className="text-xs text-pauBrown/50 ml-2 font-normal">
+                (Puedes subir varias. La primera es la portada)
+              </span>
+            </label>
+            {form.image_urls.length > 0 && (
+              <span className="text-xs bg-pink-100 text-pink-500 px-2 py-1 rounded-full font-bold flex items-center gap-1">
+                <Images size={12} />
+                {form.image_urls.length}
+              </span>
             )}
           </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+            {/* Imágenes subidas */}
+            {form.image_urls.map((url, index) => (
+              <div
+                key={url}
+                className="relative aspect-square rounded-2xl overflow-hidden border-2 border-pink-200 group"
+              >
+                <img
+                  src={url}
+                  alt={`Imagen ${index + 1}`}
+                  className="w-full h-full object-cover"
+                />
+
+                {/* Badge de "Portada" */}
+                {index === 0 && (
+                  <span className="absolute top-1 left-1 bg-pink-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+                    Portada
+                  </span>
+                )}
+
+                {/* Botones de acción al hover */}
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all flex items-center justify-center gap-1.5 opacity-0 group-hover:opacity-100">
+                  {/* Marcar como portada (si no es la primera) */}
+                  {index !== 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleSetAsCover(url)}
+                      className="bg-yellow-400 hover:bg-yellow-500 text-white rounded-full p-1.5 transition-colors shadow-md"
+                      title="Marcar como portada"
+                    >
+                      <Star size={14} fill="currentColor" />
+                    </button>
+                  )}
+
+                  {/* Eliminar */}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveImage(url)}
+                    className="bg-red-400 hover:bg-red-500 text-white rounded-full p-1.5 transition-colors shadow-md"
+                    title="Eliminar imagen"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {/* Botón para añadir más imágenes */}
+            <label className="aspect-square rounded-2xl border-2 border-dashed border-pink-200 flex flex-col items-center justify-center cursor-pointer hover:bg-pink-50 transition-colors text-pink-400">
+              {uploading ? (
+                <Loader2 className="animate-spin" size={24} />
+              ) : (
+                <>
+                  <Upload size={20} />
+                  <span className="text-xs mt-1 font-semibold">Añadir</span>
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+                disabled={uploading}
+                multiple
+              />
+            </label>
+          </div>
+
+          {form.image_urls.length > 1 && (
+            <p className="text-xs text-pauBrown/50 mt-2 italic">
+              💡 Puedes marcar cualquier imagen como portada con el ícono ⭐
+            </p>
+          )}
         </div>
 
+        {/* ========== RESTO DEL FORMULARIO ========== */}
         <Input
           label="Nombre *"
           name="nombre"
@@ -259,36 +367,32 @@ export default function ProductFormModal({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Input
-            label="Medidas"
-            name="medidas"
-            value={form.medidas}
-            onChange={handleChange}
-            placeholder="Ej: 15 cm"
-          />
-          <Input
-            label="Tipo de hilo"
-            name="hilo"
-            value={form.hilo}
-            onChange={handleChange}
-            placeholder="Ej: Algodón"
-          />
           <div className="min-w-0">
-            <label className="block text-sm font-semibold text-pauBrown mb-2">
-              Tiempo estimado
-            </label>
-            <input
-              type="text"
+            <Input
+              label="Medidas"
+              name="medidas"
+              value={form.medidas}
+              onChange={handleChange}
+              placeholder="Ej: 15 cm"
+            />
+          </div>
+          <div className="min-w-0">
+            <Input
+              label="Tipo de hilo"
+              name="hilo"
+              value={form.hilo}
+              onChange={handleChange}
+              placeholder="Ej: Algodón"
+            />
+          </div>
+          <div className="min-w-0">
+            <Input
+              label="Tiempo estimado"
               name="tiempo_estimado"
               value={form.tiempo_estimado}
               onChange={handleChange}
-              placeholder="Ej: 5 días hábiles"
-              className="w-full px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none bg-white/80 transition-colors"
+              placeholder="Ej: 1 semana"
             />
-            <p className="text-xs text-pauBrown/50 mt-1.5 italic">
-              (En caso de no tener stock del producto, este es el tiempo
-              estimado)
-            </p>
           </div>
         </div>
 
@@ -305,7 +409,7 @@ export default function ProductFormModal({
             htmlFor="personalizable"
             className="text-sm font-semibold cursor-pointer"
           >
-            Este producto es personalizable (permite elegir color)
+            Este producto es personalizable (permite elegir opciones)
           </label>
         </div>
 
@@ -315,23 +419,23 @@ export default function ProductFormModal({
               Opciones de personalización
             </label>
             <p className="text-xs text-pauBrown/50 mb-3 italic">
-              Ej: "1 rosa", "3 rosas", "Ramo grande", "Con mensaje", etc.
+              Ej: colores, tamaños, detalles especiales...
             </p>
             <div className="flex gap-2 mb-3">
               <input
                 type="text"
-                value={opcionInput}
-                onChange={(e) => setOpcionInput(e.target.value)}
+                value={colorInput}
+                onChange={(e) => setColorInput(e.target.value)}
                 onKeyPress={(e) =>
-                  e.key === "Enter" && (e.preventDefault(), handleAddOpcion())
+                  e.key === "Enter" && (e.preventDefault(), handleAddOption())
                 }
-                placeholder="Ej: 1 rosa"
+                placeholder="Ej: Rosa Pastel"
                 className="flex-1 px-3 py-2 rounded-xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none bg-white/80"
               />
               <Button
                 type="button"
                 variant="secondary"
-                onClick={handleAddOpcion}
+                onClick={handleAddOption}
               >
                 Añadir
               </Button>
@@ -345,7 +449,7 @@ export default function ProductFormModal({
                   {opcion}
                   <button
                     type="button"
-                    onClick={() => handleRemoveOpcion(opcion)}
+                    onClick={() => handleRemoveOption(opcion)}
                     className="text-red-400 hover:text-red-600"
                   >
                     <X size={12} />

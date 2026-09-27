@@ -1,5 +1,4 @@
-// src/features/admin/ProductTable.jsx
-import { Edit, Trash2, Package } from "lucide-react";
+import { Edit, Trash2, Package, Images } from "lucide-react";
 import Button from "../../components/UI/Button";
 
 export default function ProductTable({ products, onEdit, onDelete }) {
@@ -45,13 +44,22 @@ export default function ProductTable({ products, onEdit, onDelete }) {
               >
                 <td className="p-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-pink-50 border border-pink-100 flex-shrink-0">
+                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-pink-50 border border-pink-100 flex-shrink-0 relative">
                       {prod.image_url ? (
-                        <img
-                          src={prod.image_url}
-                          alt={prod.nombre}
-                          className="w-full h-full object-cover"
-                        />
+                        <>
+                          <img
+                            src={prod.image_url}
+                            alt={prod.nombre}
+                            className="w-full h-full object-cover"
+                          />
+                          {/* 🔑 Badge con cantidad de imágenes */}
+                          {prod.image_urls && prod.image_urls.length > 1 && (
+                            <span className="absolute bottom-0 right-0 bg-pink-500 text-white text-[9px] font-bold px-1 py-0.5 rounded-tl-md flex items-center gap-0.5">
+                              <Images size={8} />
+                              {prod.image_urls.length}
+                            </span>
+                          )}
+                        </>
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-pink-300">
                           <Package size={20} />

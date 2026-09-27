@@ -1,19 +1,27 @@
 // src/features/catalog/ProductDetailModal.jsx
 import { useState } from "react";
-import { MessageCircle, Sparkles, Check, ZoomIn } from "lucide-react";
+import { MessageCircle, Sparkles, Check, ZoomIn, Images } from "lucide-react";
 import Modal from "../../components/UI/Modal";
 import ImageLightbox from "../../components/UI/ImageLightbox";
 
 export default function ProductDetailModal({ producto, onClose, onQuote }) {
   const [opcionesSeleccionadas, setOpcionesSeleccionadas] = useState([]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   if (!producto) return null;
 
   const shortId = producto.id.substring(0, 8).toUpperCase();
   const opciones = producto.opciones_personalizacion || [];
 
-  // Toggle: si ya está seleccionada, la quita; si no, la agrega
+  // 🔑 Construir lista de imágenes (compatibilidad con productos antiguos)
+  const imagenes =
+    producto.image_urls && producto.image_urls.length > 0
+      ? producto.image_urls
+      : producto.image_url
+        ? [producto.image_url]
+        : [];
+
   const toggleOpcion = (opcion) => {
     setOpcionesSeleccionadas((prev) =>
       prev.includes(opcion)
@@ -26,11 +34,16 @@ export default function ProductDetailModal({ producto, onClose, onQuote }) {
     onQuote(producto, { opciones: opcionesSeleccionadas });
   };
 
-  // Resetear todo al cerrar
   const handleClose = () => {
     setOpcionesSeleccionadas([]);
     setLightboxOpen(false);
+    setLightboxIndex(0);
     onClose();
+  };
+
+  const openLightbox = (index) => {
+    setLightboxIndex(index);
+    setLightboxOpen(true);
   };
 
   return (
@@ -46,13 +59,13 @@ export default function ProductDetailModal({ producto, onClose, onQuote }) {
         </span>
 
         {/* Imagen clickeable con efecto zoom */}
-        {producto.image_url && (
+        {imagenes.length > 0 && (
           <div
-            onClick={() => setLightboxOpen(true)}
+            onClick={() => openLightbox(0)}
             className="w-full h-48 rounded-2xl mb-4 overflow-hidden border-2 border-pink-100 relative group cursor-zoom-in"
           >
             <img
-              src={producto.image_url}
+              src={imagenes[0]}
               alt={producto.nombre}
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
@@ -62,6 +75,14 @@ export default function ProductDetailModal({ producto, onClose, onQuote }) {
                 className="text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg"
               />
             </div>
+
+            {/* 🔑 Badge con cantidad de fotos (solo si hay más de 1) */}
+            {imagenes.length > 1 && (
+              <span className="absolute bottom-2 right-2 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                <Images size={12} />
+                {imagenes.length}
+              </span>
+            )}
           </div>
         )}
 
@@ -103,7 +124,7 @@ export default function ProductDetailModal({ producto, onClose, onQuote }) {
           )}
         </div>
 
-        {/* Opciones de personalización (selección múltiple) */}
+        {/* Opciones de personalización */}
         {producto.personalizable && opciones.length > 0 && (
           <div className="mb-6">
             <p className="text-sm font-bold mb-1 flex items-center gap-2">
@@ -151,11 +172,12 @@ export default function ProductDetailModal({ producto, onClose, onQuote }) {
         </button>
       </Modal>
 
-      {/* Lightbox: se abre al hacer clic en la imagen */}
+      {/* 🔑 Lightbox con carrusel */}
       <ImageLightbox
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-        imageUrl={producto.image_url}
+        images={imagenes}
+        initialIndex={lightboxIndex}
         alt={producto.nombre}
       />
     </>

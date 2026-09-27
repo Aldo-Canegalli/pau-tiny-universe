@@ -1,10 +1,12 @@
+// src/features/catalog/ProductCard.jsx
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ShoppingBag, MessageCircle, ZoomIn } from "lucide-react";
+import { ShoppingBag, MessageCircle, ZoomIn, Images } from "lucide-react";
 import ImageLightbox from "../../components/UI/ImageLightbox";
 
 export default function ProductCard({ prod, onViewDetails, onQuote }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   const fadeInUp = {
     hidden: { opacity: 0, y: 40 },
@@ -18,10 +20,18 @@ export default function ProductCard({ prod, onViewDetails, onQuote }) {
   const categoriaNombre = prod.categorias?.nombre || "Sin categoría";
   const shortId = prod.id.substring(0, 8).toUpperCase();
 
+  // 🔑 Construir array de imágenes (compatible con productos antiguos)
+  const imagenes =
+    prod.image_urls && prod.image_urls.length > 0
+      ? prod.image_urls
+      : prod.image_url
+        ? [prod.image_url]
+        : [];
+
   const handleImageClick = (e) => {
-    // Evitar que se active el click del card padre
     e.stopPropagation();
-    if (prod.image_url) {
+    if (imagenes.length > 0) {
+      setLightboxIndex(0);
       setLightboxOpen(true);
     }
   };
@@ -40,23 +50,31 @@ export default function ProductCard({ prod, onViewDetails, onQuote }) {
         <div
           onClick={handleImageClick}
           className={`w-full h-52 bg-pink-50/50 rounded-2xl mb-4 border-2 border-dashed border-pink-200 flex flex-col items-center justify-center text-pink-300 overflow-hidden relative group ${
-            prod.image_url ? "cursor-zoom-in" : ""
+            imagenes.length > 0 ? "cursor-zoom-in" : ""
           }`}
         >
-          {prod.image_url ? (
+          {imagenes.length > 0 ? (
             <>
               <img
-                src={prod.image_url}
+                src={imagenes[0]}
                 alt={prod.nombre}
                 className="w-full h-full object-cover rounded-2xl transition-transform duration-500 group-hover:scale-105"
               />
-              {/* Overlay con ícono de zoom al hacer hover */}
+              {/* Overlay con ícono de zoom */}
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center rounded-2xl">
                 <ZoomIn
                   size={32}
                   className="text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg"
                 />
               </div>
+
+              {/* 🔑 Badge con cantidad de imágenes (solo si hay más de 1) */}
+              {imagenes.length > 1 && (
+                <span className="absolute bottom-2 right-2 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 z-10">
+                  <Images size={12} />
+                  {imagenes.length}
+                </span>
+              )}
             </>
           ) : (
             <>
@@ -90,7 +108,9 @@ export default function ProductCard({ prod, onViewDetails, onQuote }) {
 
         <div className="flex items-center gap-2 mb-4 bg-pink-50/50 w-fit px-3 py-1 rounded-full border border-pink-100/50">
           <div
-            className={`w-3 h-3 rounded-full ${prod.personalizable ? "bg-green-400" : "bg-gray-300"}`}
+            className={`w-3 h-3 rounded-full ${
+              prod.personalizable ? "bg-green-400" : "bg-gray-300"
+            }`}
           ></div>
           <span className="text-xs font-semibold">
             {prod.personalizable ? "Personalizable" : "Diseño único"}
@@ -113,11 +133,12 @@ export default function ProductCard({ prod, onViewDetails, onQuote }) {
         </div>
       </motion.div>
 
-      {/* Lightbox */}
+      {/* 🔑 Lightbox */}
       <ImageLightbox
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-        imageUrl={prod.image_url}
+        images={imagenes}
+        initialIndex={lightboxIndex}
         alt={prod.nombre}
       />
     </>
