@@ -97,16 +97,21 @@ export default function ProductFormModal({
     }));
   };
 
-  // 🔑 Subida de MÚLTIPLES imágenes
+  // 🔑 Subida de MÚLTIPLES imágenes con conversión automática a WebP
   const handleImageUpload = async (e) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
+    let uploadedCount = 0;
+    let convertedCount = 0;
+
     for (const file of files) {
-      const { publicUrl, error } = await uploadImage(file);
+      const { publicUrl, error, wasConverted } = await uploadImage(file);
       if (error) {
         toast.error(`Error al subir ${file.name}`);
       } else {
+        uploadedCount += 1;
+        if (wasConverted) convertedCount += 1;
         setForm((prev) => {
           const newUrls = [...(prev.image_urls || []), publicUrl];
           return {
@@ -119,9 +124,13 @@ export default function ProductFormModal({
       }
     }
 
-    toast.success(
-      `${files.length} ${files.length === 1 ? "imagen subida" : "imágenes subidas"} 📸`,
-    );
+    if (uploadedCount > 0) {
+      const webpSuffix =
+        convertedCount > 0 ? " optimizadas a WebP ⚡" : "";
+      toast.success(
+        `${uploadedCount} ${uploadedCount === 1 ? "imagen subida" : "imágenes subidas"}${webpSuffix} 📸`,
+      );
+    }
     // Limpiar el input para permitir subir la misma imagen de nuevo
     e.target.value = "";
   };
@@ -216,7 +225,7 @@ export default function ProductFormModal({
             <label className="block text-sm font-semibold text-pauBrown">
               Imágenes del producto
               <span className="text-xs text-pauBrown/50 ml-2 font-normal">
-                (Puedes subir varias. La primera es la portada)
+                (Se convierten automáticamente a WebP. La primera es la portada)
               </span>
             </label>
             {form.image_urls.length > 0 && (

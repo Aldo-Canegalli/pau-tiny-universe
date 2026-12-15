@@ -6,10 +6,15 @@ import Hero from "../features/catalog/Hero";
 import ProductGrid from "../features/catalog/ProductGrid";
 import ProductDetailModal from "../features/catalog/ProductDetailModal";
 import { useProducts } from "../hooks/useProducts";
+import {
+  formatWhatsappNumber,
+  useStoreSettings,
+} from "../hooks/useStoreSettings";
 import SearchBar from "../features/catalog/SearchBar";
 
 export default function PublicCatalogPage({ categoriaFiltro }) {
   const { products, loading, error } = useProducts();
+  const { settings } = useStoreSettings();
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [busqueda, setBusqueda] = useState("");
 
@@ -46,8 +51,9 @@ export default function PublicCatalogPage({ categoriaFiltro }) {
 
     mensaje += `\n\n¿Me podrías dar más información? ✨`;
 
+    const whatsappPhone = formatWhatsappNumber(settings.whatsapp_number);
     window.open(
-      `https://wa.me/938278149?text=${encodeURIComponent(mensaje)}`,
+      `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(mensaje)}`,
       "_blank",
     );
   };

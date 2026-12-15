@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 
 export default function CategoryManager({
   categories,
+  products = [],
   onCreate,
   onUpdate,
   onDelete,
@@ -63,9 +64,17 @@ export default function CategoryManager({
   };
 
   const handleDelete = async (id, nombre) => {
+    const hasAssignedProducts = products.some((p) => p.categoria_id === id);
+    if (hasAssignedProducts) {
+      toast.error(
+        `No puedes eliminar "${nombre}" porque tiene productos asignados.`,
+      );
+      return;
+    }
+
     if (
       !window.confirm(
-        `¿Eliminar la categoría "${nombre}"? Los productos asociados quedarán sin categoría.`,
+        `¿Eliminar la categoría "${nombre}"?`,
       )
     )
       return;

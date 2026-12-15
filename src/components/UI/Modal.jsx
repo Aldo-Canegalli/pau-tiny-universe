@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { useHistoryBackClose } from "../../hooks/useHistoryBackClose";
 
 export default function Modal({
   isOpen,
@@ -11,6 +12,7 @@ export default function Modal({
   children,
   maxWidth = "max-w-lg",
 }) {
+  useHistoryBackClose(isOpen, onClose, "app-modal");
   // Bloquear el scroll del body cuando el modal está abierto
   useEffect(() => {
     if (isOpen) {

@@ -1,6 +1,7 @@
-// src/hooks/useImageUpload.js
+// src/hooks/useImageUpload.jsx
 import { useState } from "react";
 import { supabase } from "../lib/supabaseClient";
+import { convertImageToWebp } from "../lib/imageToWebp";
 
 export const useImageUpload = () => {
   const [uploading, setUploading] = useState(false);
@@ -11,29 +12,36 @@ export const useImageUpload = () => {
     setError(null);
 
     try {
-      // Generar un nombre único para el archivo
-      const fileExt = file.name.split(".").pop();
+      const { file: fileToUpload, converted: wasConverted } =
+        await convertImageToWebp(file);
+
+      const fileExt =
+        fileToUpload.type === "image/webp"
+          ? "webp"
+          : fileToUpload.name.split(".").pop() || "webp";
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
       const filePath = fileName;
 
-      // Subir al bucket 'productos'
       const { error: uploadError } = await supabase.storage
         .from("productos")
-        .upload(filePath, file);
+        .upload(filePath, fileToUpload, {
+          contentType: fileToUpload.type,
+          cacheControl: "31536000",
+          upsert: false,
+        });
 
       if (uploadError) throw uploadError;
 
-      // Obtener la URL pública
       const { data } = supabase.storage
         .from("productos")
         .getPublicUrl(filePath);
 
       setUploading(false);
-      return { publicUrl: data.publicUrl, error: null };
+      return { publicUrl: data.publicUrl, error: null, wasConverted };
     } catch (err) {
       setError(err.message);
       setUploading(false);
-      return { publicUrl: null, error: err.message };
+      return { publicUrl: null, error: err.message, wasConverted: false };
     }
   };
 
@@ -41,7 +49,6 @@ export const useImageUpload = () => {
     if (!publicUrl) return { error: null };
 
     try {
-      // Extraer el path de la URL pública
       const path = publicUrl.split("/productos/")[1];
       if (!path) return { error: "URL inválida" };
 

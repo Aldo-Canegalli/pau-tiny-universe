@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { useHistoryBackClose } from "../../hooks/useHistoryBackClose";
 
 export default function ImageLightbox({
   isOpen,
@@ -15,6 +16,8 @@ export default function ImageLightbox({
 
   const hasImages = images.length > 0;
   const isActuallyOpen = isOpen && hasImages;
+
+  useHistoryBackClose(isActuallyOpen, onClose, "image-lightbox");
 
   // Resetear índice y posición al abrir
   useEffect(() => {

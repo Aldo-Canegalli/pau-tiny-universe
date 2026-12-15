@@ -1,13 +1,24 @@
 // src/pages/AdminDashboardPage.jsx
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Package, Tag, Plus, LogOut, Loader2 } from "lucide-react";
+import {
+  Package,
+  Tag,
+  Plus,
+  LogOut,
+  Loader2,
+  Settings,
+  BookOpenCheck,
+} from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useProducts } from "../hooks/useProducts";
 import { useCategories } from "../hooks/useCategories";
+import { useComplaints } from "../hooks/useComplaints";
 import ProductTable from "../features/admin/ProductTable";
 import ProductFormModal from "../features/admin/ProductFormModal";
 import CategoryManager from "../features/admin/CategoryManager";
+import StoreSettingsManager from "../features/admin/StoreSettingsManager";
+import ComplaintsManager from "../features/admin/ComplaintsManager";
 import Button from "../components/UI/Button";
 import toast from "react-hot-toast";
 
@@ -22,10 +33,19 @@ export default function AdminDashboardPage() {
   } = useProducts();
   const { categories, createCategory, updateCategory, deleteCategory } =
     useCategories();
+  const {
+    complaints,
+    loading: loadingComplaints,
+    updateComplaint,
+  } = useComplaints(true);
 
   const [activeTab, setActiveTab] = useState("productos");
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+
+  const pendingComplaintsCount = complaints.filter(
+    (c) => c.status === "Pendiente",
+  ).length;
 
   const handleSignOut = async () => {
     await signOut();
@@ -81,6 +101,13 @@ export default function AdminDashboardPage() {
   const tabs = [
     { id: "productos", label: "Productos", icon: Package },
     { id: "categorias", label: "Categorías", icon: Tag },
+    {
+      id: "reclamaciones",
+      label: "Reclamaciones",
+      icon: BookOpenCheck,
+      badge: pendingComplaintsCount,
+    },
+    { id: "configuracion", label: "Configuración", icon: Settings },
   ];
 
   return (
@@ -111,7 +138,7 @@ export default function AdminDashboardPage() {
       </motion.div>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-6 bg-white/60 backdrop-blur-sm p-2 rounded-2xl border-2 border-pink-100 w-fit">
+      <div className="flex flex-wrap gap-2 mb-6 bg-white/60 backdrop-blur-sm p-2 rounded-2xl border-2 border-pink-100 w-fit">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -124,7 +151,19 @@ export default function AdminDashboardPage() {
                   : "text-pauBrown hover:bg-pink-50"
               }`}
             >
-              <Icon size={18} /> {tab.label}
+              <Icon size={18} />
+              <span>{tab.label}</span>
+              {tab.badge > 0 && (
+                <span
+                  className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                    activeTab === tab.id
+                      ? "bg-white text-pink-500"
+                      : "bg-amber-400 text-white"
+                  }`}
+                >
+                  {tab.badge}
+                </span>
+              )}
             </button>
           );
         })}
@@ -169,11 +208,22 @@ export default function AdminDashboardPage() {
         {activeTab === "categorias" && (
           <CategoryManager
             categories={categories}
+            products={products}
             onCreate={createCategory}
             onUpdate={updateCategory}
             onDelete={deleteCategory}
           />
         )}
+
+        {activeTab === "reclamaciones" && (
+          <ComplaintsManager
+            complaints={complaints}
+            loading={loadingComplaints}
+            onUpdate={updateComplaint}
+          />
+        )}
+
+        {activeTab === "configuracion" && <StoreSettingsManager />}
       </motion.div>
 
       {/* Modal */}
