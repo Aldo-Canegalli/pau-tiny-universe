@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Pau's Tiny Universe">
+  <defs>
+    <pattern id="gingham" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#FFF0F5" />
+      <rect width="16" height="32" fill="#FFE0EB" fill-opacity="0.6" />
+      <rect width="32" height="16" fill="#FFE0EB" fill-opacity="0.6" />
+    </pattern>
+    <clipPath id="innerCircle">
+      <circle cx="256" cy="256" r="224" />
+    </clipPath>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#8B5A2B" flood-opacity="0.15" />
+    </filter>
+  </defs>
+
+  <!-- Outer background & rings -->
+  <circle cx="256" cy="256" r="252" fill="#FFF7F9" />
+  <circle cx="256" cy="256" r="244" fill="none" stroke="#F47C9C" stroke-width="10" />
+  <circle cx="256" cy="256" r="232" fill="#FFF9F5" />
+
+  <!-- Gingham inner background -->
+  <g clip-path="url(#innerCircle)">
+    <rect x="32" y="32" width="448" height="448" fill="url(#gingham)" />
+
+    <!-- Scalloped cream border -->
+    <circle cx="256" cy="256" r="222" fill="none" stroke="#FFF9F5" stroke-width="16" stroke-dasharray="28 10" stroke-linecap="round" />
+
+    <!-- Decorative stars -->
+    <path d="M118 112 Q122 126 134 130 Q122 134 118 148 Q114 134 102 130 Q114 126 118 112 Z" fill="#FFF6D6" stroke="#E9B95B" stroke-width="3" stroke-linejoin="round" />
+    <path d="M362 96 Q367 112 382 117 Q367 122 362 138 Q357 122 342 117 Q357 112 362 96 Z" fill="#FFF6D6" stroke="#E9B95B" stroke-width="3" stroke-linejoin="round" />
+    <path d="M116 286 Q121 300 135 305 Q121 310 116 324 Q111 310 97 305 Q111 300 116 286 Z" fill="#FFF6D6" stroke="#E9B95B" stroke-width="3" stroke-linejoin="round" />
+    <path d="M398 228 Q402 238 412 242 Q402 246 398 256 Q394 246 384 242 Q394 238 398 228 Z" fill="#FFF6D6" stroke="#E9B95B" stroke-width="3" stroke-linejoin="round" />
+
+    <!-- Decorative hearts -->
+    <path d="M88 186 C88 176 74 172 69 181 C64 172 50 176 50 186 C50 198 69 208 69 208 C69 208 88 198 88 186 Z" transform="translate(20, -10) rotate(-14 69 190)" fill="#FFD6E4" stroke="#F47C9C" stroke-width="4" stroke-linejoin="round" />
+    <path d="M418 164 C418 156 406 153 402 160 C398 153 386 156 386 164 C386 174 402 183 402 183 C402 183 418 174 418 164 Z" transform="rotate(14 402 168)" fill="#FFD6E4" stroke="#F47C9C" stroke-width="4" stroke-linejoin="round" />
+    <path d="M126 376 C126 369 116 366 112 373 C108 366 98 369 98 376 C98 385 112 393 112 393 C112 393 126 385 126 376 Z" fill="#FF9EBB" stroke="#E86A92" stroke-width="3.5" stroke-linejoin="round" />
+    <path d="M408 374 C408 367 398 364 394 371 C390 364 380 367 380 374 C380 383 394 391 394 391 C394 391 408 383 408 374 Z" fill="#FF9EBB" stroke="#E86A92" stroke-width="3.5" stroke-linejoin="round" />
+
+    <!-- Small cloud on left -->
+    <path d="M62 258 C53 258 48 251 51 244 C53 238 60 237 64 239 C67 232 77 231 82 237 C88 236 94 242 93 248 C96 253 92 259 85 259 Z" fill="#FFFFFF" stroke="#8C6249" stroke-width="3.5" stroke-linejoin="round" />
+
+    <!-- Dashed stitch trail & small yarn ball -->
+    <path d="M366 196 Q394 188 418 202 Q438 214 432 232" fill="none" stroke="#8C6249" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" />
+    <path d="M342 308 C360 264 388 258 394 278 C400 296 364 328 346 322" fill="none" stroke="#F47C9C" stroke-width="4" stroke-linecap="round" />
+    <path d="M346 322 C370 330 398 326 418 318" fill="none" stroke="#F47C9C" stroke-width="4" stroke-linecap="round" />
+    <circle cx="436" cy="312" r="19" fill="#F99BB6" stroke="#C95C7E" stroke-width="3.5" />
+    <path d="M423 302 Q436 312 449 302 M421 314 Q436 322 451 314 M427 297 Q432 314 430 328" fill="none" stroke="#C95C7E" stroke-width="2.5" stroke-linecap="round" />
+
+    <!-- Bunny Ears -->
+    <g stroke="#7A5238" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Left ear -->
+      <ellipse cx="192" cy="128" rx="34" ry="66" transform="rotate(-12 192 128)" fill="#FFFDF9" />
+      <ellipse cx="192" cy="132" rx="18" ry="42" transform="rotate(-12 192 132)" fill="#FFD6E2" stroke="none" />
+      <!-- Right ear -->
+      <ellipse cx="272" cy="122" rx="36" ry="68" transform="rotate(14 272 122)" fill="#FFFDF9" />
+      <ellipse cx="272" cy="126" rx="19" ry="44" transform="rotate(14 272 126)" fill="#FFD6E2" stroke="none" />
+    </g>
+
+    <!-- Bunny Head -->
+    <path d="M134 226 C130 166 178 136 244 138 C310 140 356 174 354 228 C352 276 314 304 244 304 C174 304 138 274 134 226 Z" fill="#FFFDF9" stroke="#7A5238" stroke-width="5" stroke-linejoin="round" />
+
+    <!-- Pink bow on right ear -->
+    <g transform="translate(306, 134) rotate(14)" stroke="#A64D6E" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M-8 -4 C-34 -24 -44 14 -10 8 Z" fill="#F99BB6" />
+      <path d="M8 -4 C34 -24 44 14 10 8 Z" fill="#F99BB6" />
+      <circle cx="0" cy="2" r="9" fill="#F47C9C" />
+    </g>
+
+    <!-- Bunny Face -->
+    <!-- Cheeks -->
+    <ellipse cx="176" cy="238" rx="18" ry="11" fill="#FFC9D6" />
+    <ellipse cx="314" cy="232" rx="18" ry="11" fill="#FFC9D6" />
+    <!-- Left eye -->
+    <circle cx="204" cy="216" r="10" fill="#633D26" />
+    <circle cx="200" cy="212" r="3.5" fill="#FFFFFF" />
+    <!-- Right winking eye -->
+    <path d="M294 205 L278 215 L296 223" fill="none" stroke="#633D26" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Nose & mouth -->
+    <ellipse cx="246" cy="222" rx="6" ry="4.5" fill="#7A5238" />
+    <path d="M236 229 Q241 236 246 229 Q251 236 256 229" fill="none" stroke="#7A5238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Yarn Ball -->
+    <circle cx="264" cy="296" r="58" fill="#F99BB6" stroke="#A64D6E" stroke-width="4.5" />
+    <path d="M214 274 Q264 252 314 274 M208 296 Q264 274 320 296 M216 318 Q264 296 312 318 M234 248 Q256 296 242 346 M282 246 Q296 296 276 348" fill="none" stroke="#C95C7E" stroke-width="3.5" stroke-linecap="round" />
+
+    <!-- Crochet Hook -->
+    <path d="M318 282 L358 220 C363 212 372 215 368 224 C366 229 360 229 357 226" fill="none" stroke="#A64D6E" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M318 282 L358 220 C363 212 372 215 368 224 C366 229 360 229 357 226" fill="none" stroke="#F99BB6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Bunny Paws -->
+    <ellipse cx="204" cy="274" rx="22" ry="18" transform="rotate(-15 204 274)" fill="#FFFDF9" stroke="#7A5238" stroke-width="4.5" />
+    <ellipse cx="316" cy="256" rx="20" ry="16" transform="rotate(15 316 256)" fill="#FFFDF9" stroke="#7A5238" stroke-width="4.5" />
+
+    <!-- Small decorative bows -->
+    <g transform="translate(82, 338) rotate(-14)" fill="none" stroke="#F47C9C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0 C-18 -14 -22 8 0 0 Z" />
+      <path d="M0 0 C18 -14 22 8 0 0 Z" />
+      <path d="M0 2 L-10 18 M0 2 L10 18" />
+    </g>
+    <g transform="translate(256, 444)" fill="none" stroke="#F47C9C" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0 C-20 -16 -24 10 0 0 Z" />
+      <path d="M0 0 C20 -16 24 10 0 0 Z" />
+      <path d="M0 2 L-12 20 M0 2 L12 20" />
+    </g>
+
+    <!-- Brand Typography -->
+    <g filter="url(#softShadow)">
+      <text
+        x="256"
+        y="378"
+        text-anchor="middle"
+        font-family="Quicksand, 'Nunito', 'Comic Sans MS', rounded, sans-serif"
+        font-size="82"
+        font-weight="700"
+        fill="#FFFFFF"
+        stroke="#FFFFFF"
+        stroke-width="14"
+        stroke-linejoin="round"
+      >
+        Pau&apos;s
+      </text>
+      <text
+        x="256"
+        y="378"
+        text-anchor="middle"
+        font-family="Quicksand, 'Nunito', 'Comic Sans MS', rounded, sans-serif"
+        font-size="82"
+        font-weight="700"
+        fill="#FF86AA"
+        stroke="#E6648D"
+        stroke-width="2"
+      >
+        Pau&apos;s
+      </text>
+
+      <text
+        x="256"
+        y="420"
+        text-anchor="middle"
+        font-family="Quicksand, 'Nunito', sans-serif"
+        font-size="38"
+        font-weight="700"
+        fill="#FFFFFF"
+        stroke="#FFFFFF"
+        stroke-width="10"
+        stroke-linejoin="round"
+      >
+        Tiny Universe
+      </text>
+      <text
+        x="256"
+        y="420"
+        text-anchor="middle"
+        font-family="Quicksand, 'Nunito', sans-serif"
+        font-size="38"
+        font-weight="700"
+        fill="#9C6A54"
+      >
+        Tiny Universe
+      </text>
+    </g>
+  </g>
+</svg>

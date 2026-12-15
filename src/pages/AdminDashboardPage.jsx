@@ -19,6 +19,7 @@ import ProductFormModal from "../features/admin/ProductFormModal";
 import CategoryManager from "../features/admin/CategoryManager";
 import StoreSettingsManager from "../features/admin/StoreSettingsManager";
 import ComplaintsManager from "../features/admin/ComplaintsManager";
+import WebpMigratorBanner from "../features/admin/WebpMigratorBanner";
 import Button from "../components/UI/Button";
 import toast from "react-hot-toast";
 
@@ -178,6 +179,10 @@ export default function AdminDashboardPage() {
       >
         {activeTab === "productos" && (
           <>
+            <WebpMigratorBanner
+              products={products}
+              onUpdateProduct={updateProduct}
+            />
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-bold text-pauBrown">
                 Productos{" "}

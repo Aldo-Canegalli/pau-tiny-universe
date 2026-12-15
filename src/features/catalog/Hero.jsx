@@ -3,7 +3,7 @@ import { useStoreSettings } from "../../hooks/useStoreSettings";
 
 export default function Hero() {
   const { settings } = useStoreSettings();
-  const heroImage = settings.hero_image_url || "/logo.png";
+  const heroImage = settings.hero_image_url || "/logo.svg";
 
   return (
     <header className="max-w-4xl mx-auto text-center py-24 px-4">

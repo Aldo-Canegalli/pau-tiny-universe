@@ -49,7 +49,7 @@ export default function Navbar({
       <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex justify-between items-center gap-2">
         <Link to="/" className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <img
-            src="/logo.png"
+            src="/logo.svg"
             alt="Pau's Tiny Universe"
             className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-pink-200 shadow-sm bg-white"
           />

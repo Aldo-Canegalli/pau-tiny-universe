@@ -16,7 +16,7 @@ export default function Footer() {
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <img
-              src="/logo.png"
+              src="/logo.svg"
               alt={settings.brand_name}
               className="w-11 h-11 rounded-full border-2 border-pink-200 bg-white shadow-sm"
             />

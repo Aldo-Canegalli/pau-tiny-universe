@@ -54,7 +54,7 @@ export default function AdminLoginPage() {
 
         <div className="text-center mb-8">
           <img
-            src="/logo.png"
+            src="/logo.svg"
             alt="Logo"
             className="w-20 h-20 rounded-full border-4 border-pink-100 mx-auto mb-4"
           />
